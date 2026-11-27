@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PRO GAME ARENA - Online Portal</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root {
+  --bg-dark: #070b14;
+  --bg-panel: linear-gradient(180deg, #1a2236 0%, #0d1322 100%);
+  --gold-bright: #ffe680;
+  --gold-main: #d4af37;
+  --gold-dark: #8a661c;
+  --gold-grad: linear-gradient(180deg, #fff1a8 0%, #d4af37 48%, #9c741b 52%, #c99e2e 100%);
+  --btn-black: linear-gradient(180deg, #2d3548 0%, #141824 50%, #0a0d14 100%);
+  --btn-red: linear-gradient(180deg, #ff5e5e 0%, #c41e1e 50%, #8a0f0f 100%);
+  --btn-green: linear-gradient(180deg, #4ade80 0%, #16a34a 50%, #0f6b31 100%);
+  --btn-blue: linear-gradient(180deg, #38bdf8 0%, #0284c7 50%, #035388 100%);
+  --cyan: #00e5ff;
+  --text-main: #f8fafc;
+  --text-sub: #94a3b8;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-dark);
+  color: var(--text-main);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 20% 25%, rgba(0,229,255,0.12) 0%, transparent 50%),
+    linear-gradient(180deg, #0b1224 0%, #060911 100%);
+  display: flex;
+  justify-content: center;
+}
+#app-shell {
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: rgba(8, 12, 22, 0.72);
+  box-shadow: 0 0 40px rgba(0,0,0,0.9);
+  overflow: hidden;
+}
+
+/* ===== ロード画面 ===== */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(212,175,55,0.28), transparent 60%),
+    linear-gradient(180deg, #0a1020 0%, #04070d 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s ease;
+}
+#loading-screen.fade-out { opacity: 0; pointer-events: none; }
+.load-logo {
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: var(--gold-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 12px rgba(212,175,55,0.5));
+  text-align: center;
+}
+.load-sub {
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--cyan);
+  margin-top: 4px;
+  margin-bottom: 28px;
+}
+.load-ball {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #cbd5e1);
+  border: 2px solid var(--gold-main);
+  box-shadow: 0 0 20px rgba(255,230,128,0.6);
+  animation: bounceSpin 0.8s infinite alternate ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+@keyframes bounceSpin {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-14px) scale(1.06); }
+}
+.load-text {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gold-bright);
+  letter-spacing: 2px;
+}
+
+/* ===== 共通ゴールドボタン・パネル ===== */
+.gold-panel {
+  background: var(--bg-panel);
+  border: 1.5px solid var(--gold-main);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255,241,168,0.35), 0 4px 14px rgba(0,0,0,0.65);
+}
+.pro-btn {
+  position: relative;
+  border: 1.5px solid var(--gold-bright);
+  border-radius: 8px;
+  background: var(--btn-black);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 10px 14px;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 3px 0 #05070c, 0 4px 10px rgba(0,0,0,0.6);
+  transition: transform 0.08s ease, filter 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.pro-btn:active {
+  transform: translateY(2px);
+  filter: brightness(1.15);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 1px 0 #05070c;
+}
+.pro-btn.gold {
+  background: var(--gold-grad);
+  color: #1c1300;
+  text-shadow: 0 1px 0 rgba(255,255,255,0.5);
+  border-color: #fff7cc;
+}
+.pro-btn.green { background: var(--btn-green); border-color: #bbf7d0; }
+.pro-btn.red { background: var(--btn-red); border-color: #fecaca; }
+.pro-btn.blue { background: var(--btn-blue); border-color: #bae6fd; }
+.pro-btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* ===== 上部ステータスバー ===== */
+#top-bar {
+  padding: calc(8px + var(--safe-top)) 10px 8px;
+  background: linear-gradient(180deg, #1c2438 0%, #090d18 100%);
+  border-bottom: 2px solid var(--gold-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.user-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.user-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #273452, #0d1324);
+  border: 2px solid var(--gold-bright);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 0 0 10px rgba(212,175,55,0.4);
+}
+.user-meta { min-width: 0; }
+.user-name-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rank-chip {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--gold-grad);
+  color: #1a1100;
+}
+.user-name {
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+.xp-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+.lv-text { font-size: 11px; font-weight: 800; color: var(--gold-bright); }
+.xp-track {
+  width: 78px;
+  height: 7px;
+  background: #05080f;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #fef08a);
+  width: 0%;
+  transition: width 0.4s ease;
+}
+.currency-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.coin-pill {
+  background: #05080f;
+  border: 1px solid var(--gold-main);
+  border-radius: 16px;
+  padding: 3px 10px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.net-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(148,163,184,0.18);
+  color: var(--text-sub);
+  border: 1px solid rgba(148,163,184,0.3);
+}
+.net-pill.online {
+  background: rgba(16,185,129,0.2);
+  color: #4ade80;
+  border-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34,197,94,0.35);
+}
+
+/* ===== メインスクロール領域 ===== */
+#main-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 10px 18px;
+  -webkit-overflow-scrolling: touch;
+}
+.tab-view { display: none; }
+.tab-view.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== オンラインロビーカード ===== */
+.lobby-card {
+  padding: 12px;
+  margin-bottom: 12px;
+  background:
+    linear-gradient(135deg, rgba(212,175,55,0.18) 0%, rgba(15,23,42,0.95) 45%, rgba(0,229,255,0.12) 100%);
+}
+.lobby-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.lobby-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  letter-spacing: 0.8px;
+}
+.room-code-display {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--cyan);
+  background: #04070e;
+  border: 1px solid rgba(0,229,255,0.5);
+  border-radius: 6px;
+  padding: 3px 10px;
+  letter-spacing: 3px;
+}
+.lobby-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.lobby-join-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pro-input {
+  flex: 1;
+  background: #050811;
+  border: 1.5px solid #475569;
+  border-radius: 8px;
+  color: #fff;
+  padding: 9px 10px;
+  font-size: 15px;
+  font-weight: 800;
+  outline: none;
+  text-align: center;
+  letter-spacing: 2px;
+}
+.pro-input:focus { border-color: var(--gold-bright); }
+.peer-list {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.peer-chip {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(212,175,55,0.5);
+  color: #fff;
+}
+.peer-chip.host { border-color: var(--cyan); color: var(--cyan); }
+
+/* ===== セクション見出し ===== */
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 2px 8px;
+}
+.sec-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  border-left: 4px solid var(--gold-main);
+  padding-left: 8px;
+  letter-spacing: 0.5px;
+}
+.sec-sub { font-size: 11px; color: var(--text-sub); }
+
+/* ===== ゲーム選択グリッド ===== */
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+}
+.game-card {
+  position: relative;
+  border-radius: 10px;
+  border: 1.5px solid var(--gold-main);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 12px 10px 10px;
+  min-height: 108px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.65);
+  transition: transform 0.1s ease, filter 0.1s ease;
+}
+.game-card:active { transform: scale(0.97); filter: brightness(1.15); }
+.game-card.ready { border-color: var(--gold-bright); }
+.game-card.coming { opacity: 0.62; border-color: #475569; }
+.game-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 4px;
+}
+.game-icon {
+  font-size: 30px;
+  line-height: 1;
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,0.7));
+}
+.mode-tag {
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(0,0,0,0.72);
+  border: 1px solid var(--gold-main);
+  color: var(--gold-bright);
+  white-space: nowrap;
+}
+.mode-tag.live { border-color: #4ade80; color: #4ade80; }
+.game-title {
+  font-size: 15px;
+  font-weight: 900;
+  margin-top: 8px;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.95);
+}
+.game-desc {
+  font-size: 10px;
+  color: rgba(255,255,255,0.82);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* ===== 下部タブバー（プロスピ風） ===== */
+#bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 6px calc(6px + var(--safe-bottom));
+  background: linear-gradient(180deg, #1b2234 0%, #070a12 100%);
+  border-top: 2px solid var(--gold-main);
+  flex-shrink: 0;
+  z-index: 20;
+}
+.nav-btn {
+  background: linear-gradient(180deg, #283148 0%, #111624 100%);
+  border: 1.5px solid #64748b;
+  border-radius: 8px;
+  color: #cbd5e1;
+  padding: 6px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 10px;
+}
+.nav-btn .ico { font-size: 18px; line-height: 1; }
+.nav-btn.active {
+  background: var(--gold-grad);
+  border-color: #fff8cc;
+  color: #1c1200;
+  box-shadow: 0 0 12px rgba(212,175,55,0.5);
+}
+
+/* ===== フルスクリーンゲーム実行レイヤー ===== */
+#game-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: #060912;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+}
+#game-stage.open { display: flex; }
+#game-stage-inner {
+  width: 100%;
+  max-width: 520px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: #080d1a;
+}
+#game-topbar {
+  padding: calc(6px + var(--safe-top)) 10px 6px;
+  background: linear-gradient(180deg, #1f283f 0%, #0a0f1c 100%);
+  border-bottom: 1.5px solid var(--gold-main);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+#game-stage-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--gold-bright);
+}
+#game-mount {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===== モーダル・トースト ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0,0,0,0.82);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-box {
+  width: 100%;
+  max-width: 380px;
+  padding: 18px;
+}
+.modal-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: var(--gold-bright);
+  text-align: center;
+  margin-bottom: 12px;
+}
+.avatar-picker {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin: 10px 0 14px;
+}
+.av-opt {
+  font-size: 24px;
+  padding: 6px 0;
+  text-align: center;
+  border-radius: 8px;
+  background: #0b1120;
+  border: 1.5px solid #334155;
+  cursor: pointer;
+}
+.av-opt.selected {
+  border-color: var(--gold-bright);
+  background: rgba(212,175,55,0.25);
+  box-shadow: 0 0 10px rgba(212,175,55,0.45);
+}
+#toast {
+  position: fixed;
+  top: calc(16px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  z-index: 2000;
+  background: rgba(12, 18, 34, 0.96);
+  border: 1.5px solid var(--gold-bright);
+  color: #fff;
+  padding: 9px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ===== 戦績＆設定画面 ===== */
+.stat-card { padding: 12px; margin-bottom: 10px; }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+.stat-cell {
+  background: #060a14;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 4px;
+  text-align: center;
+}
+.stat-val { font-size: 18px; font-weight: 900; color: var(--gold-bright); }
+.stat-lbl { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+textarea.code-area {
+  width: 100%;
+  height: 82px;
+  background: #050811;
+  border: 1.5px solid #475569;
+  border-radius: 8px;
+  color: var(--cyan);
+  font-family: monospace;
+  font-size: 11px;
+  padding: 8px;
+  resize: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+</style>
+</head>
+<body>
+
+<!-- ロード演出 -->
+<div id="loading-screen">
+  <div class="load-logo">PRO GAME ARENA</div>
+  <div class="load-sub">ONLINE MULTI-GAME PORTAL</div>
+  <div class="load-ball">⚾</div>
+  <div class="load-text">ロード中...</div>
+</div>
+
+<div id="app-shell">
+  <!-- 上部ステータスバー -->
+  <header id="top-bar">
+    <div class="user-badge" onclick="App.openProfileModal()">
+      <div class="user-avatar" id="ui-avatar">⚾</div>
+      <div class="user-meta">
+        <div class="user-name-row">
+          <span class="rank-chip" id="ui-rank">ROOKIE</span>
+          <span class="user-name" id="ui-name">PLAYER</span>
+        </div>
+        <div class="xp-bar-wrap">
+          <span class="lv-text" id="ui-lv">Lv.1</span>
+          <div class="xp-track"><div class="xp-fill" id="ui-xp-fill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="currency-box">
+      <div class="coin-pill">🪙 <span id="ui-coins">500</span></div>
+      <div class="net-pill" id="ui-net-status">オフライン</div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main id="main-content">
+
+    <!-- タブ1: マイページ（ホーム＆ロビー＆ゲーム選択） -->
+    <section id="tab-home" class="tab-view active">
+      <div class="gold-panel lobby-card">
+        <div class="lobby-head">
+          <div class="lobby-title">📡 ONLINE LOBBY</div>
+          <div class="room-code-display" id="ui-room-code">----</div>
+        </div>
+        <div class="lobby-controls" id="lobby-idle-ui">
+          <button class="pro-btn gold" onclick="App.net.createRoom()">👑 部屋を作る</button>
+          <button class="pro-btn blue" onclick="App.focusJoinInput()">🚪 部屋に入る</button>
+        </div>
+        <div class="lobby-join-row" id="lobby-join-row">
+          <input id="join-code-input" class="pro-input" type="tel" maxlength="4" placeholder="4桁の合言葉">
+          <button class="pro-btn green" onclick="App.net.joinRoom()">参加</button>
+        </div>
+        <div class="lobby-controls" id="lobby-connected-ui" style="display:none;">
+          <button class="pro-btn blue" onclick="App.net.copyInviteLink()">🔗 招待URLコピー</button>
+          <button class="pro-btn red" onclick="App.net.leaveRoom()">✖ 退室する</button>
+        </div>
+        <div class="peer-list" id="ui-peer-list"></div>
+      </div>
+
+      <div class="sec-head">
+        <div class="sec-title">GAME SELECT</div>
+        <div class="sec-sub">全11タイトル対応</div>
+      </div>
+      <div class="game-grid" id="game-grid"></div>
+    </section>
+
+    <!-- タブ2: 試合・スカウト（Step 2以降で拡張） -->
+    <section id="tab-scout" class="tab-view">
+      <div class="gold-panel stat-card" style="text-align:center; padding:24px 14px;">
+        <div style="font-size:38px; margin-bottom:8px;">✨⚾✨</div>
+        <div style="font-size:18px; font-weight:900; color:var(--gold-bright);">プロスピ風スカウト＆オーダー</div>
+        <p style="font-size:12px; color:var(--text-sub); line-height:1.6; margin:10px 0 16px;">
+          共通コインを使ってS/A/Bランク選手や限定スキンを獲得できるスカウト機能は、<b>Step 2（scout.js）</b>を追加すると自動でここに解放されます！<br>
+          今のうちにオセロやフラッピーバードでコインを貯めておこう！
+        </p>
+        <div class="coin-pill" style="display:inline-flex; font-size:16px; padding:6px 16px;">
+          所持コイン：🪙 <span id="ui-coins-scout">500</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブ3: 戦績・データベース -->
+    <section id="tab-stats" class="tab-view">
+      <div class="gold-panel stat-card">
+        <div class="sec-title">総合プロフィール戦績</div>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="stat-val" id="st-total-play">0</div><div class="stat-lbl">総プレイ数</div></div>
+          <div class="stat-cell"><div class="stat-val" id="st-total-win">0</div><div class="stat-lbl">総勝利数</div></div>
+          <div class="stat-cell"><div class="stat-val" id="st-win-rate">0%</div><div class="stat-lbl">勝率</div></div>
+        </div>
+      </div>
+      <div class="gold-panel stat-card">
+        <div class="sec-title">② オセロ 戦績</div>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="stat-val" id="st-oth-win">0</div><div class="stat-lbl">勝利</div></div>
+          <div class="stat-cell"><div class="stat-val" id="st-oth-lose">0</div><div class="stat-lbl">敗北</div></div>
+          <div class="stat-cell"><div class="stat-val" id="st-oth-streak">0</div><div class="stat-lbl">最大連勝</div></div>
+        </div>
+      </div>
+      <div class="gold-panel stat-card">
+        <div class="sec-title">⑤ フラッピーバード 記録</div>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="stat-val" id="st-flp-best">0</div><div class="stat-lbl">自己ベスト</div></div>
+          <div class="stat-cell"><div class="stat-val" id="st-flp-win">0</div><div class="stat-lbl">オンライン優勝</div></div>
+          <div class="stat-cell"><div class="stat-val" id="st-flp-play">0</div><div class="stat-lbl">挑戦回数</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- タブ4: 引き継ぎ・アカウント設定 -->
+    <section id="tab-account" class="tab-view">
+      <div class="gold-panel stat-card">
+        <div class="sec-title">プロフィール編集</div>
+        <p style="font-size:12px; color:var(--text-sub); margin:6px 0 10px;">
+          次回から自動でログインされます。名前やアイコンはいつでも変更可能です。
+        </p>
+        <button class="pro-btn gold" style="width:100%;" onclick="App.openProfileModal()">✏️ 名前・アイコンを変更</button>
+      </div>
+
+      <div class="gold-panel stat-card">
+        <div class="sec-title">データ引き継ぎID（スマホ ⇄ iPad）</div>
+        <p style="font-size:11px; color:var(--text-sub); margin:6px 0 8px;">
+          下のコードを発行してコピーし、別端末に貼り付けるだけでレベル・コイン・戦績・獲得選手を完全復元できます。
+        </p>
+        <textarea id="transfer-code-out" class="code-area" readonly placeholder="「引き継ぎコード発行」を押してください"></textarea>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button class="pro-btn blue" onclick="App.generateTransferCode()">🔑 コード発行</button>
+          <button class="pro-btn gold" onclick="App.copyTransferCode()">📋 コピー</button>
+        </div>
+      </div>
+
+      <div class="gold-panel stat-card">
+        <div class="sec-title">データ復元（インポート）</div>
+        <textarea id="transfer-code-in" class="code-area" placeholder="別端末で発行した引き継ぎコードを貼り付け"></textarea>
+        <button class="pro-btn green" style="width:100%; margin-top:8px;" onclick="App.importTransferCode()">📥 このデータで復元ログイン</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 下部タブナビゲーション -->
+  <nav id="bottom-nav">
+    <button class="nav-btn active" data-tab="home" onclick="App.switchTab('home')">
+      <span class="ico">🏟️</span><span>マイページ</span>
+    </button>
+    <button class="nav-btn" data-tab="scout" onclick="App.switchTab('scout')">
+      <span class="ico">💎</span><span>スカウト</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" onclick="App.switchTab('stats')">
+      <span class="ico">🏆</span><span>戦績DB</span>
+    </button>
+    <button class="nav-btn" data-tab="account" onclick="App.switchTab('account')">
+      <span class="ico">🔑</span><span>引き継ぎ</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ゲーム実行ステージ -->
+<div id="game-stage">
+  <div id="game-stage-inner">
+    <div id="game-topbar">
+      <button class="pro-btn" style="padding:6px 10px; font-size:12px;" onclick="App.closeGame()">◀ ホーム</button>
+      <div id="game-stage-title">GAME</div>
+      <div class="net-pill" id="game-net-badge">ソロ</div>
+    </div>
+    <div id="game-mount"></div>
+  </div>
+</div>
+
+<!-- 初回＆プロフィール設定モーダル -->
+<div class="modal-backdrop" id="profile-modal">
+  <div class="gold-panel modal-box">
+    <div class="modal-title">⚾ プレイヤー登録・編集</div>
+    <input id="prof-name-input" class="pro-input" style="width:100%; letter-spacing:0;" maxlength="12" placeholder="プレイヤー名（例: RYU）">
+    <div class="avatar-picker" id="avatar-picker"></div>
+    <button class="pro-btn gold" style="width:100%;" onclick="App.saveProfileModal()">決定してスタート！</button>
+  </div>
+</div>
+
+<!-- トースト通知 -->
+<div id="toast">通知</div>
+
+<script>
+/* =========================================================
+   PRO GAME ARENA - コアエンジン (App)
+   ========================================================= */
+window.App = (function() {
+  const STORAGE_KEY = 'PGA_SAVE_DATA_V1';
+  const AVATARS = ['⚾','🔥','👑','🐺','🃏','🏎️','⚔️','🦅','⚡','🎯','🏆','😎'];
+
+  // 全11タイトルのマスターカタログ
+  const CATALOG = [
+    { id:'baseball', title:'野球対戦', desc:'プロスピ風・本格3D弾道＆特能', icon:'⚾', tag:'Step 3', bg:'linear-gradient(135deg,#1e3a8a,#0f172a)' },
+    { id:'othello',  title:'オセロ',   desc:'CPU3段階 / 2P / オンライン', icon:'⚫', tag:'PLAYABLE', bg:'linear-gradient(135deg,#065f46,#064e3b)' },
+    { id:'flappy',   title:'フラッピーバード', desc:'ソロ＆オンライン同時生存戦', icon:'🐦', tag:'PLAYABLE', bg:'linear-gradient(135deg,#0369a1,#0c4a6e)' },
+    { id:'werewolf', title:'人狼',     desc:'ワンナイト＆通常 / 1台回し対応', icon:'🐺', tag:'Step 4', bg:'linear-gradient(135deg,#4c1d95,#1e1b4b)' },
+    { id:'oldmaid',  title:'ババ抜き/じじ抜き', desc:'カーソル同期で熱い心理戦', icon:'🃏', tag:'Step 2', bg:'linear-gradient(135deg,#991b1b,#450a0a)' },
+    { id:'daifugo',  title:'大富豪',   desc:'革命・11バック・カード交換', icon:'👑', tag:'Step 2', bg:'linear-gradient(135deg,#92400e,#451a03)' },
+    { id:'smash',    title:'スマブラ風対決', desc:'吹っ飛ばし対戦アクション', icon:'⚔️', tag:'Step 5', bg:'linear-gradient(135deg,#9d174d,#500724)' },
+    { id:'kart',     title:'マリカ風レース', desc:'ドリフト＆アイテム爆走', icon:'🏎️', tag:'Step 5', bg:'linear-gradient(135deg,#1d4ed8,#172554)' },
+    { id:'hrderby',  title:'HRダービー', desc:'10球勝負の飛距離アタック', icon:'💥', tag:'Step 5', bg:'linear-gradient(135deg,#b45309,#431407)' },
+    { id:'memory',   title:'スキル神経衰弱', desc:'透視・シャッフルで逆転', icon:'🧠', tag:'Step 5', bg:'linear-gradient(135deg,#0f766e,#134e4a)' },
+    { id:'gunman',   title:'早押しガンマン', desc:'0.01秒を争う反射神経決闘', icon:'🔫', tag:'Step 5', bg:'linear-gradient(135deg,#3f3f46,#18181b)' }
+  ];
+
+  // 登録されたゲームモジュール
+  const games = {};
+  let activeGameId = null;
+
+  // デフォルトセーブデータ
+  function defaultSave() {
+    return {
+      initialized: false,
+      id: 'U' + Math.random().toString(36).slice(2, 9).toUpperCase(),
+      name: 'PLAYER',
+      avatar: '⚾',
+      coins: 500,
+      xp: 0,
+      level: 1,
+      stats: {
+        totalPlay: 0,
+        totalWin: 0,
+        othello: { win: 0, lose: 0, draw: 0, streak: 0, maxStreak: 0 },
+        flappy: { best: 0, onlineWin: 0, play: 0 }
+      },
+      flappySkin: 0,
+      flappyTheme: 0,
+      players: [], // Step 2以降の野球選手BOX
+      customPlayers: [] // Step 3のオリジナル選手2名枠
+    };
+  }
+
+  let data = defaultSave();
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        data = Object.assign(defaultSave(), parsed);
+        data.stats = Object.assign(defaultSave().stats, parsed.stats || {});
+        data.stats.othello = Object.assign(defaultSave().stats.othello, (parsed.stats && parsed.stats.othello) || {});
+        data.stats.flappy = Object.assign(defaultSave().stats.flappy, (parsed.stats && parsed.stats.flappy) || {});
+      }
+    } catch (e) { console.warn('Save load failed', e); }
+  }
+
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+    renderHeader();
+    renderStats();
+  }
+
+  // ===== Web Audio API 効果音エンジン =====
+  const sfx = (function() {
+    let ctx = null;
+    function getCtx() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+    function tone(freq, type, dur, vol = 0.14, slideTo = null) {
+      const c = getCtx();
+      if (!c) return;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, c.currentTime);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    }
+    return {
+      tap:   () => tone(680, 'triangle', 0.06, 0.12, 920),
+      flip:  () => tone(420, 'sine', 0.09, 0.15, 760),
+      combo: () => { tone(523, 'sawtooth', 0.12, 0.14); setTimeout(()=>tone(659,'sawtooth',0.12,0.14),80); setTimeout(()=>tone(1046,'sawtooth',0.28,0.16),160); },
+      jump:  () => tone(340, 'square', 0.11, 0.08, 680),
+      score: () => { tone(880, 'sine', 0.08, 0.12); setTimeout(()=>tone(1320,'sine',0.12,0.12),60); },
+      hit:   () => tone(150, 'sawtooth', 0.25, 0.18, 45),
+      win:   () => { [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',0.2,0.16), i*90)); },
+      lose:  () => { [392,349,311,261].forEach((f,i)=>setTimeout(()=>tone(f,'sawtooth',0.2,0.12), i*110)); }
+    };
+  })();
+
+  // ===== トースト通知 =====
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  // ===== 報酬・レベルアップ処理 =====
+  function addReward(coins, xp, reason = '') {
+    data.coins += coins;
+    data.xp += xp;
+    let leveledUp = false;
+    while (data.xp >= data.level * 100) {
+      data.xp -= data.level * 100;
+      data.level++;
+      leveledUp = true;
+    }
+    saveData();
+    if (leveledUp) {
+      sfx.win();
+      toast(`🎉 LEVEL UP! Lv.${data.level} (+🪙${coins})`);
+    } else if (coins > 0 || xp > 0) {
+      toast(`${reason ? reason + ' ' : ''}+🪙${coins} / +${xp}XP`);
+    }
+  }
+
+  function getRankTitle(lv) {
+    if (lv >= 50) return '覇王';
+    if (lv >= 30) return 'プラチナ';
+    if (lv >= 15) return 'ゴールド';
+    if (lv >= 5)  return 'シルバー';
+    return 'ROOKIE';
+  }
+
+  // ===== PeerJS 複数人対応オンライン通信レイヤー =====
+  const net = (function() {
+    const PREFIX = 'PGA-ROOM-2026-';
+    let peer = null;
+    let isHost = false;
+    let roomCode = null;
+    let hostConn = null;          // ゲスト用：ホストへの接続
+    const clientConns = new Map();// ホスト用：peerId -> { conn, profile }
+    let members = [];             // 部屋の全員リスト [{ peerId, name, avatar, isHost }]
+    const listeners = new Set();
+
+    function myProfile() {
+      return {
+        peerId: peer ? peer.id : 'LOCAL',
+        name: data.name,
+        avatar: data.avatar,
+        level: data.level,
+        isHost
+      };
+    }
+
+    function updateLobbyUI() {
+      const codeEl = document.getElementById('ui-room-code');
+      const netStatus = document.getElementById('ui-net-status');
+      const gameBadge = document.getElementById('game-net-badge');
+      const idleUI = document.getElementById('lobby-idle-ui');
+      const joinRow = document.getElementById('lobby-join-row');
+      const connUI = document.getElementById('lobby-connected-ui');
+      const peerList = document.getElementById('ui-peer-list');
+
+      if (roomCode && peer) {
+        codeEl.textContent = roomCode;
+        netStatus.textContent = `ONLINE (${members.length}人)`;
+        netStatus.classList.add('online');
+        gameBadge.textContent = `部屋:${roomCode} (${members.length}人)`;
+        gameBadge.classList.add('online');
+        idleUI.style.display = 'none';
+        joinRow.style.display = 'none';
+        connUI.style.display = 'grid';
+        peerList.innerHTML = members.map(m =>
+          `<span class="peer-chip ${m.isHost ? 'host' : ''}">${m.avatar} ${escapeHtml(m.name)} ${m.isHost ? '👑' : ''}</span>`
+        ).join('');
+      } else {
+        codeEl.textContent = '----';
+        netStatus.textContent = 'オフライン';
+        netStatus.classList.remove('online');
+        gameBadge.textContent = 'ソロ';
+        gameBadge.classList.remove('online');
+        idleUI.style.display = 'grid';
+        joinRow.style.display = 'flex';
+        connUI.style.display = 'none';
+        peerList.innerHTML = '';
+      }
+    }
+
+    function emit(msg, fromPeerId) {
+      listeners.forEach(fn => {
+        try { fn(msg, fromPeerId); } catch (e) { console.error(e); }
+      });
+    }
+
+    function broadcastMembers() {
+      if (!isHost) return;
+      members = [myProfile()];
+      clientConns.forEach(entry => {
+        if (entry.profile) members.push(entry.profile);
+      });
+      send({ type: '_members', members });
+      updateLobbyUI();
+      emit({ type: '_members', members }, peer.id);
+    }
+
+    function handleIncoming(msg, fromId) {
+      if (!msg || typeof msg !== 'object') return;
+      if (isHost) {
+        if (msg.type === '_hello') {
+          const entry = clientConns.get(fromId);
+          if (entry) {
+            entry.profile = Object.assign({}, msg.profile, { peerId: fromId, isHost: false });
+            broadcastMembers();
+            toast(`👋 ${entry.profile.name} が入室しました！`);
+            sfx.score();
+          }
+          return;
+        }
+        // ホストは他クライアントへ中継（relay:true の場合）
+        if (msg._relay) {
+          clientConns.forEach((entry, pid) => {
+            if (pid !== fromId && entry.conn.open) entry.conn.send(msg);
+          });
+        }
+      } else {
+        if (msg.type === '_members') {
+          members = msg.members || [];
+          updateLobbyUI();
+        }
+        if (msg.type === '_launch_game' && msg.gameId) {
+          App.openGame(msg.gameId, { fromHostSync: true });
+          return;
+        }
+      }
+      emit(msg, fromId);
+    }
+
+    function createRoom() {
+      sfx.tap();
+      if (typeof Peer === 'undefined') {
+        toast('通信ライブラリ読込中。少し待って再試行してください');
+        return;
+      }
+      leaveRoom(true);
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      toast('部屋を作成中...');
+      isHost = true;
+      roomCode = code;
+      peer = new Peer(PREFIX + code);
+
+      peer.on('open', () => {
+        members = [myProfile()];
+        updateLobbyUI();
+        toast(`👑 部屋 [${code}] を作成しました！`);
+        sfx.score();
+      });
+
+      peer.on('connection', conn => {
+        conn.on('open', () => {
+          clientConns.set(conn.peer, { conn, profile: null });
+        });
+        conn.on('data', d => handleIncoming(d, conn.peer));
+        conn.on('close', () => {
+          const left = clientConns.get(conn.peer);
+          clientConns.delete(conn.peer);
+          if (left && left.profile) toast(`👋 ${left.profile.name} が退室しました`);
+          broadcastMembers();
+        });
+      });
+
+      peer.on('error', err => {
+        console.error(err);
+        toast('接続エラー: もう一度部屋を作成してください');
+        leaveRoom(true);
+      });
+    }
+
+    function joinRoom(codeOverride) {
+      sfx.tap();
+      const input = document.getElementById('join-code-input');
+      const code = (codeOverride || input.value || '').trim();
+      if (!/^\d{4}$/.test(code)) {
+        toast('4桁の数字を入力してください');
+        return;
+      }
+      if (typeof Peer === 'undefined') {
+        toast('通信ライブラリ読込中です');
+        return;
+      }
+      leaveRoom(true);
+      toast(`部屋 [${code}] に接続中...`);
+      isHost = false;
+      roomCode = code;
+      peer = new Peer();
+
+      peer.on('open', () => {
+        hostConn = peer.connect(PREFIX + code, { reliable: true });
+        hostConn.on('open', () => {
+          hostConn.send({ type: '_hello', profile: myProfile() });
+          toast(`✅ 部屋 [${code}] に入室しました！`);
+          sfx.score();
+          updateLobbyUI();
+        });
+        hostConn.on('data', d => handleIncoming(d, hostConn.peer));
+        hostConn.on('close', () => {
+          toast('ホストとの接続が切れました');
+          leaveRoom(true);
+        });
+        hostConn.on('error', () => {
+          toast('部屋が見つかりません');
+          leaveRoom(true);
+        });
+      });
+
+      peer.on('error', () => {
+        toast('入室に失敗しました。合言葉を確認してください');
+        leaveRoom(true);
+      });
+    }
+
+    function leaveRoom(silent = false) {
+      if (hostConn) { try { hostConn.close(); } catch(e){} hostConn = null; }
+      clientConns.forEach(e => { try { e.conn.close(); } catch(err){} });
+      clientConns.clear();
+      if (peer) { try { peer.destroy(); } catch(e){} peer = null; }
+      isHost = false;
+      roomCode = null;
+      members = [];
+      updateLobbyUI();
+      if (!silent) toast('退室しました');
+    }
+
+    function send(payload, targetPeerId = null) {
+      if (!peer || !roomCode) return;
+      if (isHost) {
+        if (targetPeerId) {
+          const entry = clientConns.get(targetPeerId);
+          if (entry && entry.conn.open) entry.conn.send(payload);
+        } else {
+          clientConns.forEach(entry => {
+            if (entry.conn.open) entry.conn.send(payload);
+          });
+        }
+      } else if (hostConn && hostConn.open) {
+        hostConn.send(payload);
+      }
+    }
+
+    function copyInviteLink() {
+      if (!roomCode) return;
+      const url = `${location.origin}${location.pathname}?room=${roomCode}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => toast('🔗 招待URLをコピーしました！'));
+      } else {
+        prompt('このURLをコピーして送ってください:', url);
+      }
+    }
+
+    return {
+      createRoom, joinRoom, leaveRoom, send, copyInviteLink,
+      onMessage: fn => listeners.add(fn),
+      offMessage: fn => listeners.delete(fn),
+      isConnected: () => !!(peer && roomCode && members.length >= 2),
+      isInRoom: () => !!(peer && roomCode),
+      isHost: () => isHost,
+      getMembers: () => members.slice(),
+      getMyPeerId: () => peer ? peer.id : 'LOCAL',
+      getRoomCode: () => roomCode
+    };
+  })();
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ===== UI描画 =====
+  function renderHeader() {
+    document.getElementById('ui-avatar').textContent = data.avatar;
+    document.getElementById('ui-name').textContent = data.name;
+    document.getElementById('ui-lv').textContent = `Lv.${data.level}`;
+    document.getElementById('ui-rank').textContent = getRankTitle(data.level);
+    const pct = Math.min(100, Math.floor((data.xp / (data.level * 100)) * 100));
+    document.getElementById('ui-xp-fill').style.width = pct + '%';
+    document.getElementById('ui-coins').textContent = data.coins.toLocaleString();
+    const sc = document.getElementById('ui-coins-scout');
+    if (sc) sc.textContent = data.coins.toLocaleString();
+  }
+
+  function renderStats() {
+    const s = data.stats;
+    document.getElementById('st-total-play').textContent = s.totalPlay;
+    document.getElementById('st-total-win').textContent = s.totalWin;
+    const wr = s.totalPlay > 0 ? Math.round((s.totalWin / s.totalPlay) * 100) : 0;
+    document.getElementById('st-win-rate').textContent = wr + '%';
+    document.getElementById('st-oth-win').textContent = s.othello.win;
+    document.getElementById('st-oth-lose').textContent = s.othello.lose;
+    document.getElementById('st-oth-streak').textContent = s.othello.maxStreak;
+    document.getElementById('st-flp-best').textContent = s.flappy.best;
+    document.getElementById('st-flp-win').textContent = s.flappy.onlineWin;
+    document.getElementById('st-flp-play').textContent = s.flappy.play;
+  }
+
+  function renderGameGrid() {
+    const grid = document.getElementById('game-grid');
+    grid.innerHTML = CATALOG.map(g => {
+      const loaded = !!games[g.id];
+      return `
+        <div class="game-card ${loaded ? 'ready' : 'coming'}" style="background:${g.bg};" onclick="App.openGame('${g.id}')">
+          <div class="game-card-top">
+            <div class="game-icon">${g.icon}</div>
+            <div class="mode-tag ${loaded ? 'live' : ''}">${loaded ? 'PLAY NOW' : g.tag}</div>
+          </div>
+          <div>
+            <div class="game-title">${g.title}</div>
+            <div class="game-desc">${g.desc}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ===== タブ切り替え =====
+  function switchTab(tabId) {
+    sfx.tap();
+    document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    document.querySelectorAll('#bottom-nav .nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabId);
+    });
+  }
+
+  // ===== ゲーム起動＆終了 =====
+  function registerGame(id, moduleObj) {
+    games[id] = moduleObj;
+    renderGameGrid();
+  }
+
+  function openGame(id, opts = {}) {
+    sfx.tap();
+    const mod = games[id];
+    const meta = CATALOG.find(c => c.id === id);
+    if (!mod) {
+      toast(`「${meta ? meta.title : id}」は ${meta ? meta.tag : '次のステップ'} で追加されます！`);
+      return;
+    }
+    // ホストがオンライン部屋にいる場合、全員の画面も同時起動
+    if (!opts.fromHostSync && net.isInRoom() && net.isHost()) {
+      net.send({ type: '_launch_game', gameId: id });
+    }
+    if (activeGameId && games[activeGameId] && games[activeGameId].unmount) {
+      games[activeGameId].unmount();
+    }
+    activeGameId = id;
+    document.getElementById('game-stage-title').textContent = `${meta.icon} ${meta.title}`;
+    const mountEl = document.getElementById('game-mount');
+    mountEl.innerHTML = '';
+    document.getElementById('game-stage').classList.add('open');
+    mod.mount(mountEl, App);
+  }
+
+  function closeGame() {
+    sfx.tap();
+    if (activeGameId && games[activeGameId] && games[activeGameId].unmount) {
+      games[activeGameId].unmount();
+    }
+    activeGameId = null;
+    document.getElementById('game-mount').innerHTML = '';
+    document.getElementById('game-stage').classList.remove('open');
+    renderStats();
+  }
+
+  // ===== プロフィールモーダル =====
+  let selectedAvatar = '⚾';
+  function openProfileModal() {
+    selectedAvatar = data.avatar;
+    document.getElementById('prof-name-input').value = data.initialized ? data.name : '';
+    const picker = document.getElementById('avatar-picker');
+    picker.innerHTML = AVATARS.map(av =>
+      `<div class="av-opt ${av === selectedAvatar ? 'selected' : ''}" onclick="App._pickAv('${av}')">${av}</div>`
+    ).join('');
+    document.getElementById('profile-modal').classList.add('open');
+  }
+  function _pickAv(av) {
+    sfx.tap();
+    selectedAvatar = av;
+    document.querySelectorAll('.av-opt').forEach(el => {
+      el.classList.toggle('selected', el.textContent === av);
+    });
+  }
+  function saveProfileModal() {
+    const val = document.getElementById('prof-name-input').value.trim();
+    data.name = val || 'PLAYER';
+    data.avatar = selectedAvatar;
+    data.initialized = true;
+    saveData();
+    document.getElementById('profile-modal').classList.remove('open');
+    sfx.score();
+    toast(`ようこそ、${data.name} さん！`);
+  }
+
+  // ===== 引き継ぎコード発行＆復元 =====
+  function generateTransferCode() {
+    sfx.tap();
+    const json = JSON.stringify(data);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    document.getElementById('transfer-code-out').value = b64;
+    toast('引き継ぎコードを発行しました！');
+  }
+  function copyTransferCode() {
+    const val = document.getElementById('transfer-code-out').value;
+    if (!val) { toast('先にコードを発行してください'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(val).then(() => toast('📋 引き継ぎコードをコピーしました！'));
+    } else {
+      document.getElementById('transfer-code-out').select();
+      document.execCommand('copy');
+      toast('📋 コピーしました！');
+    }
+  }
+  function importTransferCode() {
+    const raw = document.getElementById('transfer-code-in').value.trim();
+    if (!raw) { toast('コードを貼り付けてください'); return; }
+    try {
+      const json = decodeURIComponent(escape(atob(raw)));
+      const parsed = JSON.parse(json);
+      if (!parsed.name || typeof parsed.coins !== 'number') throw new Error('invalid');
+      data = Object.assign(defaultSave(), parsed);
+      saveData();
+      sfx.win();
+      toast(`✅ ${data.name} のデータを復元しました！`);
+      document.getElementById('transfer-code-in').value = '';
+    } catch (e) {
+      sfx.hit();
+      toast('❌ コードが正しくありません');
+    }
+  }
+
+  function focusJoinInput() {
+    sfx.tap();
+    document.getElementById('join-code-input').focus();
+  }
+
+  // ===== 初期化 =====
+  function init() {
+    loadData();
+    renderHeader();
+    renderStats();
+    renderGameGrid();
+
+    // 招待URL（?room=xxxx）からの自動入力
+    const params = new URLSearchParams(location.search);
+    const inviteRoom = params.get('room');
+    if (inviteRoom && /^\d{4}$/.test(inviteRoom)) {
+      document.getElementById('join-code-input').value = inviteRoom;
+      setTimeout(() => net.joinRoom(inviteRoom), 900);
+    }
+
+    setTimeout(() => {
+      document.getElementById('loading-screen').classList.add('fade-out');
+      if (!data.initialized) openProfileModal();
+    }, 650);
+  }
+
+  window.addEventListener('DOMContentLoaded', init);
+
+  return {
+    getData: () => data,
+    saveData,
+    addReward,
+    sfx,
+    toast,
+    net,
+    registerGame,
+    openGame,
+    closeGame,
+    switchTab,
+    openProfileModal,
+    _pickAv,
+    saveProfileModal,
+    generateTransferCode,
+    copyTransferCode,
+    importTransferCode,
+    focusJoinInput
+  };
+})();
+</script>
+
+<!-- Step 1 収録ゲーム -->
+<script src="./othello.js"></script>
+<script src="./flappy.js"></script>
+<!-- Step 2〜5で追加するゲーム（ファイルが存在すれば自動読み込み） -->
+<script src="./scout.js" onerror="void 0"></script>
+<script src="./oldmaid.js" onerror="void 0"></script>
+<script src="./daifugo.js" onerror="void 0"></script>
+<script src="./baseball.js" onerror="void 0"></script>
+<script src="./werewolf.js" onerror="void 0"></script>
+<script src="./smash.js" onerror="void 0"></script>
+<script src="./kart.js" onerror="void 0"></script>
+<script src="./minis.js" onerror="void 0"></script>
+</body>
+</html>
